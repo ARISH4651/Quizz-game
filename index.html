@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuro Quiz - Test Your Limits</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-gradient"></div>
+    
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen active">
+        <div class="welcome-container">
+            <div class="logo-pulse">⚡</div>
+            <h1 class="title-glow">NEURO QUIZ</h1>
+            <p class="subtitle">5 Questions. Maximum Engagement.</p>
+            <button id="startBtn" class="cta-button">
+                <span>START CHALLENGE</span>
+                <div class="button-glow"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+        <!-- Top HUD -->
+        <div class="hud">
+            <div class="hud-item">
+                <div class="label">SCORE</div>
+                <div id="scoreDisplay" class="value">0</div>
+            </div>
+            <div class="hud-item">
+                <div class="label">STREAK</div>
+                <div id="streakDisplay" class="value streak-value">
+                    <span id="streakCount">0</span>
+                    <span id="streakFire" class="fire-icon">🔥</span>
+                </div>
+            </div>
+            <div class="hud-item">
+                <div class="label">TIME</div>
+                <div id="timerDisplay" class="value">15s</div>
+            </div>
+        </div>
+
+        <!-- Circular Timer -->
+        <div class="timer-circle">
+            <svg width="100" height="100">
+                <circle cx="50" cy="50" r="45" class="timer-bg"></circle>
+                <circle id="timerCircle" cx="50" cy="50" r="45" class="timer-progress"></circle>
+            </svg>
+            <div id="timerNumber" class="timer-number">15</div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Question <span id="currentQ">1</span>/5</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-container">
+            <div id="questionCard" class="question-card glass">
+                <div class="question-number">Q<span id="questionNum">1</span></div>
+                <h2 id="questionText" class="question-text"></h2>
+                
+                <!-- Options Grid -->
+                <div id="optionsGrid" class="options-grid">
+                    <!-- Options will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Toast Messages -->
+        <div id="aiToast" class="ai-toast">
+            <div class="ai-icon">🧠</div>
+            <div id="aiMessage" class="ai-message"></div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="screen">
+        <div class="results-container glass">
+            <div class="results-header">
+                <div class="trophy-icon">🏆</div>
+                <h1 class="results-title">CHALLENGE COMPLETE</h1>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card glass">
+                    <div class="stat-label">ACCURACY</div>
+                    <div id="accuracyStat" class="stat-value">0%</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">FINAL SCORE</div>
+                    <div id="finalScore" class="stat-value">0</div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-label">AVG SPEED</div>
+                    <div id="avgSpeed" class="stat-value">0s</div>
+                </div>
+            </div>
+
+            <!-- AI Performance Summary -->
+            <div class="ai-summary glass">
+                <div class="ai-summary-header">
+                    <span class="ai-icon">🧠</span>
+                    <span>PERFORMANCE ANALYSIS</span>
+                </div>
+                <p id="aiSummary" class="ai-summary-text">Analyzing your performance...</p>
+            </div>
+
+            <button id="restartBtn" class="cta-button">
+                <span>PLAY AGAIN</span>
+                <div class="button-glow"></div>
+            </button>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
