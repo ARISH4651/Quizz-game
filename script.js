@@ -1,32 +1,120 @@
+// ===== ADAPTIVE DIFFICULTY QUIZ DATA =====
+const questionBank = {
+    easy: [
+        {
+            question: "Which planet is known as the Red Planet?",
+            options: ["Venus", "Mars", "Jupiter", "Saturn"],
+            correct: 1,
+            difficulty: "easy",
+            points: 5
+        },
+        {
+            question: "What is the capital of France?",
+            options: ["Berlin", "Madrid", "Paris", "Rome"],
+            correct: 2,
+            difficulty: "easy",
+            points: 5
+        },
+        {
+            question: "How many continents are there?",
+            options: ["5", "6", "7", "8"],
+            correct: 2,
+            difficulty: "easy",
+            points: 5
+        },
+        {
+            question: "What color is the sky on a clear day?",
+            options: ["Green", "Blue", "Red", "Yellow"],
+            correct: 1,
+            difficulty: "easy",
+            points: 5
+        },
+        {
+            question: "What is 10 + 10?",
+            options: ["15", "20", "25", "30"],
+            correct: 1,
+            difficulty: "easy",
+            points: 5
+        }
+    ],
+    medium: [
+        {
+            question: "What is the capital of Japan?",
+            options: ["Seoul", "Beijing", "Tokyo", "Bangkok"],
+            correct: 2,
+            difficulty: "medium",
+            points: 10
+        },
+        {
+            question: "Who painted the Mona Lisa?",
+            options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
+            correct: 2,
+            difficulty: "medium",
+            points: 10
+        },
+        {
+            question: "What is the largest ocean on Earth?",
+            options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+            correct: 3,
+            difficulty: "medium",
+            points: 10
+        },
+        {
+            question: "In which year did World War II end?",
+            options: ["1943", "1944", "1945", "1946"],
+            correct: 2,
+            difficulty: "medium",
+            points: 10
+        },
+        {
+            question: "What is the chemical symbol for gold?",
+            options: ["Go", "Au", "Gd", "Ag"],
+            correct: 1,
+            difficulty: "medium",
+            points: 10
+        }
+    ],
+    hard: [
+        {
+            question: "What is the speed of light in a vacuum?",
+            options: ["299,792 km/s", "150,000 km/s", "400,000 km/s", "250,000 km/s"],
+            correct: 0,
+            difficulty: "hard",
+            points: 15
+        },
+        {
+            question: "Which programming paradigm does Haskell primarily use?",
+            options: ["Object-oriented", "Functional", "Procedural", "Logic"],
+            correct: 1,
+            difficulty: "hard",
+            points: 15
+        },
+        {
+            question: "What is the derivative of x² with respect to x?",
+            options: ["x", "2x", "x³", "2x²"],
+            correct: 1,
+            difficulty: "hard",
+            points: 15
+        },
+        {
+            question: "Which neurotransmitter is primarily affected by SSRIs?",
+            options: ["Dopamine", "GABA", "Serotonin", "Acetylcholine"],
+            correct: 2,
+            difficulty: "hard",
+            points: 15
+        },
+        {
+            question: "What is the time complexity of QuickSort in the worst case?",
+            options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+            correct: 2,
+            difficulty: "hard",
+            points: 15
+        }
+    ]
+};
 
-// ===== QUIZ DATA =====
-const quizQuestions = [
-    {
-        question: "Which planet is known as the Red Planet?",
-        options: ["Venus", "Mars", "Jupiter", "Saturn"],
-        correct: 1
-    },
-    {
-        question: "What is the capital of Japan?",
-        options: ["Seoul", "Beijing", "Tokyo", "Bangkok"],
-        correct: 2
-    },
-    {
-        question: "Who painted the Mona Lisa?",
-        options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Michelangelo"],
-        correct: 2
-    },
-    {
-        question: "What is the largest ocean on Earth?",
-        options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
-        correct: 3
-    },
-    {
-        question: "What is the speed of light?",
-        options: ["299,792 km/s", "150,000 km/s", "400,000 km/s", "250,000 km/s"],
-        correct: 0
-    }
-];
+// Generate quiz based on adaptive difficulty
+let quizQuestions = [];
 
 // ===== GAME STATE =====
 let currentQuestion = 0;
@@ -39,6 +127,16 @@ let questionStartTime = 0;
 let responseTimes = [];
 let correctAnswers = 0;
 let wrongAnswers = 0;
+let totalQuestions = 5;
+let currentDifficulty = 'medium'; // Start at medium
+let difficultyHistory = [];
+let performanceProfile = {
+    accuracy: 0,
+    avgSpeed: 0,
+    fastAnswers: 0,
+    slowAnswers: 0,
+    perfectRun: true
+};
 let hesitationCount = 0;
 
 // ===== DOM ELEMENTS =====
@@ -114,7 +212,44 @@ function playSound(type) {
             oscillator.start();
             oscillator.stop(audioCtx.currentTime + 0.05);
             break;
+        case 'level':
+            // Ascending arpeggio for level up
+            [600, 750, 900, 1200].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i * 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.1 + 0.2);
+                osc.start(audioCtx.currentTime + i * 0.1);
+                osc.stop(audioCtx.currentTime + i * 0.1 + 0.2);
+            });
+            break;
     }
+}
+
+function showPointsGain(points, element) {
+    const pointsEl = document.createElement('div');
+    pointsEl.className = 'points-gain';
+    pointsEl.textContent = `+${points}`;
+    pointsEl.style.position = 'absolute';
+    pointsEl.style.left = element.offsetLeft + element.offsetWidth / 2 + 'px';
+    pointsEl.style.top = element.offsetTop + 'px';
+    document.getElementById('quizScreen').appendChild(pointsEl);
+    
+    gsap.fromTo(pointsEl,
+        { opacity: 1, y: 0, scale: 0.5 },
+        { 
+            opacity: 0, 
+            y: -80, 
+            scale: 1.5, 
+            duration: 1.2, 
+            ease: 'power2.out',
+            onComplete: () => pointsEl.remove()
+        }
+    );
 }
 
 // ===== ANIMATIONS =====
@@ -268,11 +403,90 @@ function handleTimeout() {
     }, 1500);
 }
 
+// ===== ADAPTIVE DIFFICULTY ENGINE =====
+function generateAdaptiveQuiz() {
+    quizQuestions = [];
+    difficultyHistory = [currentDifficulty];
+    
+    // Start with current difficulty
+    for (let i = 0; i < totalQuestions; i++) {
+        const difficulty = i === 0 ? currentDifficulty : 'medium';
+        const pool = questionBank[difficulty];
+        const randomQ = pool[Math.floor(Math.random() * pool.length)];
+        quizQuestions.push({...randomQ});
+    }
+}
+
+function adjustDifficulty() {
+    const currentAccuracy = correctAnswers / (currentQuestion + 1);
+    const recentSpeed = responseTimes.length >= 2 
+        ? responseTimes.slice(-2).reduce((a, b) => a + b, 0) / 2 
+        : 999;
+    
+    let newDifficulty = currentDifficulty;
+    let reason = '';
+    
+    // Adaptive logic
+    if (currentAccuracy >= 0.8 && recentSpeed < 5 && streak >= 2) {
+        newDifficulty = 'hard';
+        reason = '🔥 Crushing it! Unlocking HARD mode...';
+    } else if (currentAccuracy <= 0.4 || (wrongAnswers >= 2 && currentQuestion < 3)) {
+        newDifficulty = 'easy';
+        reason = '💪 Adjusting difficulty - let\'s build momentum!';
+    } else {
+        newDifficulty = 'medium';
+        reason = currentDifficulty !== 'medium' ? '⚖️ Balancing challenge...' : '';
+    }
+    
+    if (newDifficulty !== currentDifficulty && reason) {
+        currentDifficulty = newDifficulty;
+        difficultyHistory.push(newDifficulty);
+        showDifficultyTransition(reason);
+    }
+    
+    // Replace upcoming questions
+    for (let i = currentQuestion + 1; i < totalQuestions; i++) {
+        const pool = questionBank[newDifficulty];
+        quizQuestions[i] = {...pool[Math.floor(Math.random() * pool.length)]};
+    }
+}
+
+function showDifficultyTransition(message) {
+    const transition = document.createElement('div');
+    transition.className = 'difficulty-transition';
+    transition.textContent = message;
+    document.body.appendChild(transition);
+    
+    gsap.fromTo(transition, 
+        { opacity: 0, y: 50, scale: 0.8 },
+        { 
+            opacity: 1, 
+            y: 0, 
+            scale: 1, 
+            duration: 0.5, 
+            ease: 'back.out(1.7)',
+            onComplete: () => {
+                setTimeout(() => {
+                    gsap.to(transition, {
+                        opacity: 0,
+                        y: -30,
+                        duration: 0.4,
+                        onComplete: () => transition.remove()
+                    });
+                }, 2500);
+            }
+        }
+    );
+    
+    playSound('level');
+}
+
 // ===== QUIZ LOGIC =====
 function startQuiz() {
     playSound('click');
     animateScreenTransition(welcomeScreen, quizScreen);
     resetGameState();
+    generateAdaptiveQuiz(); // Generate quiz based on difficulty
     animateQuestionTransition();
 }
 
@@ -285,6 +499,15 @@ function resetGameState() {
     wrongAnswers = 0;
     responseTimes = [];
     hesitationCount = 0;
+    currentDifficulty = 'medium'; // Reset to medium
+    difficultyHistory = [];
+    performanceProfile = {
+        accuracy: 0,
+        avgSpeed: 0,
+        fastAnswers: 0,
+        slowAnswers: 0,
+        perfectRun: true
+    };
     
     updateScore();
     updateStreak();
@@ -294,7 +517,10 @@ function resetGameState() {
 function loadQuestion() {
     const q = quizQuestions[currentQuestion];
     questionNum.textContent = currentQuestion + 1;
-    questionText.textContent = q.question;
+    
+    // Add difficulty badge to question
+    const difficultyBadge = getDifficultyBadge(q.difficulty);
+    questionText.innerHTML = `${difficultyBadge} ${q.question}`;
     
     // Clear and rebuild options
     optionsGrid.innerHTML = '';
@@ -328,6 +554,15 @@ function loadQuestion() {
     updateProgress();
 }
 
+function getDifficultyBadge(difficulty) {
+    const badges = {
+        easy: '<span class="diff-badge diff-easy">EASY</span>',
+        medium: '<span class="diff-badge diff-medium">MEDIUM</span>',
+        hard: '<span class="diff-badge diff-hard">HARD</span>'
+    };
+    return badges[difficulty] || '';
+}
+
 function handleAnswer(selectedIndex, selectedBtn) {
     stopTimer();
     
@@ -347,14 +582,22 @@ function handleAnswer(selectedIndex, selectedBtn) {
         streak++;
         maxStreak = Math.max(maxStreak, streak);
         
-        // Calculate score with streak multiplier
-        const points = 100 * Math.min(streak, 3);
+        // Calculate weighted score (difficulty + streak multiplier)
+        const basePoints = q.points || 10;
+        const streakMultiplier = Math.min(streak, 3);
+        const points = basePoints * streakMultiplier;
         score += points;
+        
+        // Show points gained
+        showPointsGain(points, selectedBtn);
         
         selectedBtn.classList.add('correct');
         celebrateCorrectAnswer();
         updateScore();
         updateStreak();
+        
+        // Track performance
+        if (responseTime < 3) performanceProfile.fastAnswers++;
         
         // Generate AI feedback
         generateAIFeedback('correct', responseTime);
@@ -362,6 +605,7 @@ function handleAnswer(selectedIndex, selectedBtn) {
     } else {
         wrongAnswers++;
         streak = 0;
+        performanceProfile.perfectRun = false;
         
         selectedBtn.classList.add('wrong');
         vibrateWrongAnswer(selectedBtn);
@@ -374,8 +618,16 @@ function handleAnswer(selectedIndex, selectedBtn) {
         
         updateStreak();
         
+        // Track performance
+        if (responseTime > 8) performanceProfile.slowAnswers++;
+        
         // Generate AI feedback
         generateAIFeedback('wrong', responseTime);
+    }
+    
+    // Adaptive difficulty check (after Q2 and Q4)
+    if (currentQuestion === 1 || currentQuestion === 3) {
+        setTimeout(() => adjustDifficulty(), 1000);
     }
     
     setTimeout(() => {
@@ -465,18 +717,23 @@ function resetQuiz() {
 
 // ===== AI INTEGRATION =====
 async function generateAIFeedback(type, responseTime) {
-    const prompt = `You are a competitive quiz game coach. User just answered ${type === 'correct' ? 'CORRECTLY' : 'INCORRECTLY'} in ${responseTime.toFixed(1)}s.
+    const currentQ = quizQuestions[currentQuestion];
+    const difficulty = currentQ?.difficulty || 'medium';
+    
+    const prompt = `You are a competitive quiz game coach. User just answered a ${difficulty.toUpperCase()} question ${type === 'correct' ? 'CORRECTLY' : 'INCORRECTLY'} in ${responseTime.toFixed(1)}s.
 Current streak: ${streak}
+Current difficulty: ${currentDifficulty}
 Total correct: ${correctAnswers}
 Total wrong: ${wrongAnswers}
 
 Generate ONE ultra-short motivational message (MAX 8 words) that:
 - Feels competitive and energetic
+- Acknowledges difficulty level when relevant
 - Pushes engagement
 - Matches fast-paced quiz tone
 - NO emojis, NO punctuation at the end
 
-Examples: "Lightning fast brilliant", "Stay sharp next one harder", "Streak breaking keep pushing"`;
+Examples: "Hard mode conquered beast", "Speed demon rising", "Difficulty cant stop you"`;
 
     try {
         const response = await fetch(GROQ_API_URL, {
@@ -509,11 +766,15 @@ Examples: "Lightning fast brilliant", "Stay sharp next one harder", "Streak brea
 async function generateFinalAISummary() {
     const accuracy = Math.round((correctAnswers / quizQuestions.length) * 100);
     const avgResponseTime = (responseTimes.reduce((a, b) => a + b, 0) / responseTimes.length).toFixed(1);
+    const maxDifficulty = difficultyHistory.includes('hard') ? 'HARD' : 
+                          difficultyHistory.includes('medium') ? 'MEDIUM' : 'EASY';
     
     const prompt = `You are a competitive quiz game analyst. Performance summary:
 - Accuracy: ${accuracy}%
 - Correct: ${correctAnswers}
 - Wrong: ${wrongAnswers}
+- Max difficulty reached: ${maxDifficulty}
+- Perfect run: ${performanceProfile.perfectRun ? 'YES' : 'NO'}
 - Max streak: ${maxStreak}
 - Avg response time: ${avgResponseTime}s
 - Hesitations: ${hesitationCount}
